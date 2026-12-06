@@ -14,13 +14,22 @@ android {
         versionCode = 1
         versionName = "1.0.0"
     }
+    val ks = System.getenv("KEYSTORE_PATH")
+    signingConfigs {
+        if (ks != null) create("release") {
+            storeFile = file(ks)
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = "tradejournal"
+            keyPassword = System.getenv("KEYSTORE_PASSWORD")
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            // Side-loading only; use a real upload key for Play Store builds.
-            signingConfig = signingConfigs.getByName("debug")
+            // CI signs with the release key from GitHub secrets; otherwise the debug key.
+            signingConfig = signingConfigs.getByName(if (ks != null) "release" else "debug")
         }
     }
     compileOptions {
